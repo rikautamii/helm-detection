@@ -47,10 +47,14 @@ class Result:
         return NONE
 
     @property
+    def top(self) -> Detection | None:
+        """The single most confident box, whatever its class."""
+        return max(self.detections, key=lambda d: d.conf, default=None)
+
+    @property
     def confidence(self) -> float:
-        """Highest confidence among the boxes that decided the verdict."""
-        relevant = [d.conf for d in self.detections if d.kind == self.status]
-        return max(relevant) if relevant else 0.0
+        """Highest confidence among all detected boxes."""
+        return self.top.conf if self.top else 0.0
 
     def count(self, kind: str) -> int:
         return sum(d.kind == kind for d in self.detections)

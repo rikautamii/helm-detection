@@ -138,17 +138,26 @@ def _viz_panel(result) -> None:
 
 def _verdict_html(result, source: str, when: str, extra_rows: str = "") -> str:
     v = VERDICT[result.status]
+    top = result.top
     pct = result.confidence * 100
-    counts = f"{result.count(HELMET)} berhelm · {result.count(NO_HELMET)} tanpa helm"
+    # the score bar takes the colour/label of the most confident box, not of the verdict
+    top_color = VERDICT[top.kind]["color"] if top else VERDICT[NONE]["color"]
+    top_label = (f'<span class="conf-tag" style="color:{top_color}">'
+                 f'{"Pakai Helm" if top.kind == HELMET else "Tanpa Helm"}</span>') if top else ""
+    n_helm, n_no = result.count(HELMET), result.count(NO_HELMET)
     return f"""<div class="verdict v-{result.status}"><div class="badge-icon">{icon(v["ic"])}</div>
     <div><div class="v-title">{v["title"]}</div><div class="v-sub">{v["sub"]}</div></div>
     <span class="v-tag">{v["tag"]}</span></div>
-    <div class="conf-row"><span>Confidence Score (Tingkat Keyakinan)</span>
-    <b style="color:{v["color"]}">{pct:.1f}%</b></div>
-    <div class="bar"><div style="width:{pct:.1f}%;background:{v["color"]}"></div></div>
+    <div class="count-grid">
+    <div class="count-tile ct-helmet"><span>Pakai Helm</span><b>{n_helm}</b><small>orang</small></div>
+    <div class="count-tile ct-no_helmet"><span>Tanpa Helm</span><b>{n_no}</b><small>orang</small></div>
+    </div>
+    <div class="conf-row"><span>Confidence Score Tertinggi {top_label}</span>
+    <b style="color:{top_color}">{pct:.1f}%</b></div>
+    <div class="bar"><div style="width:{pct:.1f}%;background:{top_color}"></div></div>
     <div class="kv">
     <div><span>Status:</span><span style="color:{v["color"]}">{v["status"]}</span></div>
-    <div><span>Objek:</span><span>{counts}</span></div>
+    <div><span>Total orang terdeteksi:</span><span>{n_helm + n_no}</span></div>
     <div><span>Sumber:</span><span>{source}</span></div>
     <div><span>Waktu inferensi:</span><span>{result.elapsed_ms:.0f} ms · imgsz {result.imgsz}</span></div>
     {extra_rows}
