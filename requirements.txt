@@ -1,0 +1,5 @@
+streamlit>=1.46
+ultralytics>=8.3
+streamlit-webrtc>=0.60
+pillow
+pandas

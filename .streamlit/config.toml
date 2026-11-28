@@ -1,0 +1,18 @@
+[theme]
+base = "light"
+primaryColor = "#1250DC"
+backgroundColor = "#F5F6FB"
+secondaryBackgroundColor = "#EEF0FA"
+textColor = "#121829"
+font = "Inter:https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap"
+codeFont = "JetBrains Mono:https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&display=swap"
+
+[server]
+maxUploadSize = 10
+
+[client]
+toolbarMode = "minimal"
+showSidebarNavigation = false
+
+[browser]
+gatherUsageStats = false

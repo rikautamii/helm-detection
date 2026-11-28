@@ -37,3 +37,22 @@ Open `helmet_detection.ipynb` in [Google Colab](https://colab.research.google.co
 
 - Fine-tune the top layers of the MobileNetV2 backbone (currently fully frozen) for a further accuracy improvement.
 - Move from whole-image classification to real object detection (localizing the head/helmet with a bounding box), which would require a bounding-box-annotated dataset such as [andrewmvd/helmet-detection](https://www.kaggle.com/datasets/andrewmvd/helmet-detection).
+
+## Streamlit interface
+
+A web UI (Beranda · Deteksi · Riwayat Deteksi) that runs the YOLO weights in [`best.pt`](best.pt) locally on CPU.
+
+```bash
+python -m venv .venv
+.venv\Scripts\activate            # Windows  (macOS/Linux: source .venv/bin/activate)
+pip install torch torchvision --index-url https://download.pytorch.org/whl/cpu
+pip install -r requirements.txt
+streamlit run app.py
+```
+
+- **Deteksi → Upload Gambar** — upload a JPG/PNG (max 10 MB), then click *Jalankan Pipeline*. Input size defaults to *Otomatis* (native resolution, capped at 960): upscaling small close-ups to 960 sharply lowers confidence. Any `Without Helmet` box makes the frame a violation.
+- **Deteksi → Kamera Perangkat** — real-time detection via `streamlit-webrtc`: click *Mulai Kamera*, frames are analysed continuously in a background thread (~10 analyses/s at imgsz 320 on CPU) and the status panel refreshes every second; *Simpan Frame* stores the current result. Browsers only allow the camera on `localhost` or HTTPS, so opening the app from another device needs HTTPS.
+- **Simpan** stores the result in `data/history.db` (images in `data/images/`, git-ignored). **Riwayat Deteksi** shows stats, filters, search, per-record inspection and CSV export.
+- **Sample buttons** (*Dengan Helm* / *Tanpa Helm*, *Kasus A/B*) are enabled once you place images at `samples/dengan_helm.jpg` and `samples/tanpa_helm.jpg`.
+
+Code lives in [`app.py`](app.py) (navigation) and [`helm_app/`](helm_app/) (`detector.py` inference + drawing, `storage.py` history, `views/` pages, `styles.py` theme).
