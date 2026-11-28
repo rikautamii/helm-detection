@@ -43,10 +43,9 @@ Open `helmet_detection.ipynb` in [Google Colab](https://colab.research.google.co
 A web UI (Beranda · Deteksi · Riwayat Deteksi) that runs the YOLO weights in [`best.pt`](best.pt) locally on CPU.
 
 ```bash
-python -m venv .venv
+python -m venv .venv               # Python 3.12 recommended
 .venv\Scripts\activate            # Windows  (macOS/Linux: source .venv/bin/activate)
-pip install torch torchvision --index-url https://download.pytorch.org/whl/cpu
-pip install -r requirements.txt
+pip install -r requirements.txt   # pulls CPU-only torch from the PyTorch index
 streamlit run app.py
 ```
 
@@ -56,3 +55,15 @@ streamlit run app.py
 - **Sample buttons** (*Dengan Helm* / *Tanpa Helm*, *Kasus A/B*) are enabled once you place images at `samples/dengan_helm.jpg` and `samples/tanpa_helm.jpg`.
 
 Code lives in [`app.py`](app.py) (navigation) and [`helm_app/`](helm_app/) (`detector.py` inference + drawing, `storage.py` history, `views/` pages, `styles.py` theme).
+
+### Deploying to Streamlit Community Cloud
+
+1. Push this repo to GitHub (private repos are fine).
+2. At [share.streamlit.io](https://share.streamlit.io) choose **Create app → Deploy a public app from GitHub**, pick the repo, branch `main`, main file `app.py`.
+3. Under **Advanced settings** set Python to **3.12**.
+4. *(Real-time camera only)* paste the keys from [`.streamlit/secrets.toml.example`](.streamlit/secrets.toml.example) into **Secrets**. Without a TURN server the live camera often fails to connect from the cloud; upload mode works regardless.
+5. Deploy. The first build takes several minutes (torch + ultralytics).
+
+Deployment files: [`requirements.txt`](requirements.txt) (CPU-only torch, pinned versions), [`packages.txt`](packages.txt) (system libraries OpenCV needs on Linux), [`.streamlit/config.toml`](.streamlit/config.toml) (theme, 10 MB upload limit).
+
+Note: the detection history (`data/`) lives on the server's disk. On Streamlit Cloud it is wiped whenever the app restarts or redeploys, and on a public app every visitor sees the same history.
